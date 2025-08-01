@@ -14,8 +14,21 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // Middleware
+const allowedOrigins = process.env.NODE_ENV === 'production' 
+  ? [
+      'https://cost-management-cyan.vercel.app',
+      /\.vercel\.app$/,  // Allow all Vercel deployments
+      /\.netlify\.app$/  // Allow Netlify if needed
+    ]
+  : [
+      'http://localhost:3000', 
+      'http://127.0.0.1:3000', 
+      'http://localhost:5173', 
+      'http://127.0.0.1:5173'
+    ];
+
 app.use(cors({
-  origin: ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:5173', 'http://127.0.0.1:5173'],
+  origin: allowedOrigins,
   credentials: true
 }));
 app.use(express.json());
