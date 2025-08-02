@@ -38,7 +38,7 @@ const getCurrentBudget = async (req, res) => {
       budget
     });
   } catch (error) {
-    console.error('Error getting current budget:', error);
+    
     res.status(500).json({
       success: false,
       message: 'Có lỗi xảy ra khi lấy budget hiện tại',
@@ -89,7 +89,7 @@ const createOrUpdateBudget = async (req, res) => {
       message: 'Đã lưu budget thành công'
     });
   } catch (error) {
-    console.error('Error creating/updating budget:', error);
+    
     res.status(500).json({
       success: false,
       message: 'Có lỗi xảy ra khi lưu budget',
@@ -174,7 +174,7 @@ const getBudgetStats = async (req, res) => {
       stats
     });
   } catch (error) {
-    console.error('Error getting budget stats:', error);
+    
     res.status(500).json({
       success: false,
       message: 'Có lỗi xảy ra khi lấy thống kê budget',
@@ -200,7 +200,7 @@ const getBudgetHistory = async (req, res) => {
       budgets: budgets
     });
   } catch (error) {
-    console.error('Error getting budget history:', error);
+    
     res.status(500).json({
       success: false,
       message: 'Có lỗi xảy ra khi lấy lịch sử budget',
@@ -224,14 +224,6 @@ const completeBudgetMonth = async (req, res) => {
       year: targetYear
     });
 
-    console.log('Debug completeBudgetMonth:', {
-      userId,
-      targetMonth,
-      targetYear,
-      budgetFound: !!budget,
-      budgetStatus: budget?.status
-    });
-
     if (!budget) {
       return res.status(404).json({
         success: false,
@@ -241,7 +233,7 @@ const completeBudgetMonth = async (req, res) => {
 
     // Nếu đã completed, cho phép hoàn thành lại để trigger gap dialog
     if (budget.status === 'completed') {
-      console.log('Budget already completed, checking for gap...');
+      
       
       // Kiểm tra khoảng cách thời gian ngay lập tức
       const currentDate = new Date();
@@ -254,7 +246,7 @@ const completeBudgetMonth = async (req, res) => {
       const monthsDiff = (todayDate.getFullYear() - completingDate.getFullYear()) * 12 + 
                         (todayDate.getMonth() - completingDate.getMonth());
       
-      console.log('Months difference:', monthsDiff);
+      
       
       if (monthsDiff > 1) {
         // Có khoảng cách, trả về gap info
@@ -386,7 +378,7 @@ const completeBudgetMonth = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error completing budget month:', error);
+    
     res.status(500).json({
       success: false,
       message: 'Có lỗi xảy ra khi hoàn thành budget tháng',
@@ -502,7 +494,7 @@ const completeWithGap = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('Error completing budget with gap:', error);
+    
     res.status(500).json({
       success: false,
       message: 'Có lỗi xảy ra khi hoàn thành budget',
@@ -558,7 +550,7 @@ const getSmartBudget = async (req, res) => {
       pendingBudgets: pendingBudgets
     });
   } catch (error) {
-    console.error('Error getting smart budget:', error);
+    
     res.status(500).json({
       success: false,
       message: 'Có lỗi xảy ra khi lấy budget thông minh',
@@ -589,7 +581,7 @@ const getPendingBudgets = async (req, res) => {
       budgets: pendingBudgets
     });
   } catch (error) {
-    console.error('Error getting pending budgets:', error);
+    
     res.status(500).json({
       success: false,
       message: 'Có lỗi xảy ra khi lấy budget chưa hoàn thành',

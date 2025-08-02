@@ -45,18 +45,9 @@ const getTransactions = async (req, res) => {
       ];
     }
 
-    console.log('🔍 Transaction Query Debug:');
-    console.log('Filter:', JSON.stringify(filter, null, 2));
-    console.log('User ID:', req.user.userId);
-
     const transactions = await Transaction.find(filter)
       .sort({ date: -1 })
       .lean();
-
-    console.log('Found transactions:', transactions.length);
-    if (transactions.length > 0) {
-      console.log('Sample transaction:', transactions[0]);
-    }
 
     res.json({
       success: true,
@@ -278,10 +269,6 @@ const getDailyStats = async (req, res) => {
     const startOfMonth = currentDate.clone().startOf('month').toDate();
     const endOfMonth = currentDate.clone().endOf('month').toDate();
 
-    console.log('🔍 Dashboard Debug - Daily Stats:');
-    console.log('Date range:', startOfMonth, 'to', endOfMonth);
-    console.log('User ID:', req.user.userId);
-
     const userObjectId = new mongoose.Types.ObjectId(req.user.userId);
 
     const dailyStats = await Transaction.aggregate([
@@ -302,8 +289,6 @@ const getDailyStats = async (req, res) => {
         $sort: { '_id': 1 }
       }
     ]);
-
-    console.log('Daily stats result:', dailyStats);
 
     res.json({
       success: true,
@@ -327,10 +312,6 @@ const getCategoryStats = async (req, res) => {
     const startOfMonth = currentDate.clone().startOf('month').toDate();
     const endOfMonth = currentDate.clone().endOf('month').toDate();
 
-    console.log('🔍 Dashboard Debug - Category Stats:');
-    console.log('Date range:', startOfMonth, 'to', endOfMonth);
-    console.log('User ID:', req.user.userId);
-
     const userObjectId = new mongoose.Types.ObjectId(req.user.userId);
 
     const categoryStats = await Transaction.aggregate([
@@ -351,8 +332,6 @@ const getCategoryStats = async (req, res) => {
         $sort: { total: -1 }
       }
     ]);
-
-    console.log('Category stats result:', categoryStats);
 
     res.json({
       success: true,

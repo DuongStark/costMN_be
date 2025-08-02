@@ -17,8 +17,9 @@ const PORT = process.env.PORT || 5000;
 const allowedOrigins = process.env.NODE_ENV === 'production' 
   ? [
       'https://cost-management-cyan.vercel.app',
-      /\.vercel\.app$/,  // Allow all Vercel deployments
-      /\.netlify\.app$/  // Allow Netlify if needed
+      'https://costmn-fe.vercel.app',
+      /https:\/\/.*\.vercel\.app$/,  // Allow all Vercel deployments
+      /https:\/\/.*\.netlify\.app$/  // Allow Netlify if needed
     ]
   : [
       'http://localhost:3000', 
@@ -28,19 +29,40 @@ const allowedOrigins = process.env.NODE_ENV === 'production'
     ];
 
 app.use(cors({
-  origin: allowedOrigins,
-  credentials: true
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps or curl)
+    if (!origin) return callback(null, true);
+    
+    if (process.env.NODE_ENV === 'production') {
+      const allowed = allowedOrigins.some(allowedOrigin => {
+        if (typeof allowedOrigin === 'string') {
+          return allowedOrigin === origin;
+        }
+        // For regex patterns
+        return allowedOrigin.test(origin);
+      });
+      
+      if (allowed) {
+        callback(null, true);
+      } else {
+        callback(new Error('Not allowed by CORS'));
+      }
+    } else {
+      // Development mode - allow all origins
+      callback(null, true);
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Connect to MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/expense-tracker', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/expense-tracker')
 .then(() => {
-  console.log('✅ Connected to MongoDB successfully');
+  // Connected to MongoDB successfully
 })
 .catch((error) => {
   console.error('❌ MongoDB connection error:', error);
@@ -72,7 +94,6 @@ app.use('*', (req, res) => {
 
 // Global error handler
 app.use((error, req, res, next) => {
-  console.error('Global error:', error);
   res.status(500).json({
     success: false,
     message: 'Internal server error',
@@ -82,7 +103,5 @@ app.use((error, req, res, next) => {
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📍 API URL: http://localhost:${PORT}`);
-  console.log(`🏥 Health check: http://localhost:${PORT}/api/health`);
+  // Server started successfully
 });

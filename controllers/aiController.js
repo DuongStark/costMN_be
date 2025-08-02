@@ -155,9 +155,6 @@ const analyzeTransaction = async (req, res) => {
     
     const aiResponse = result.candidates[0].content.parts[0].text;
     
-    // Log AI response for debugging
-    console.log('AI Raw Response:', aiResponse);
-    
     // Parse JSON response with better error handling
     let transactions;
     try {
@@ -181,11 +178,7 @@ const analyzeTransaction = async (req, res) => {
         throw new Error('AI response is not an array');
       }
       
-      console.log('Parsed transactions:', transactions);
-      
     } catch (parseError) {
-      console.error('Error parsing AI response:', parseError);
-      console.error('Raw AI response was:', aiResponse);
       return res.status(500).json({
         success: false,
         message: 'AI trả về dữ liệu không hợp lệ. Vui lòng thử lại.',
